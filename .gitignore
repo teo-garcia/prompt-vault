@@ -1,0 +1,13 @@
+.venv
+node_modules
+.env
+__pycache__
+.mypy_cache
+.pytest_cache
+dist
+build
+.coverage
+.DS_Store
+.idea
+.vscode
+*~

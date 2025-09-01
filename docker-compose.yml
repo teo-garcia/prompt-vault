@@ -1,0 +1,43 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: promptvault
+      POSTGRES_PASSWORD: promptvault
+      POSTGRES_DB: promptvault
+    ports:
+      - 5432:5432
+    volumes:
+      - pv_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U promptvault']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: ./server
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://:@db:5432/
+      JWT_SECRET: changeme
+    ports:
+      - 8000:8000
+    volumes:
+      - ./server:/app
+
+  client:
+    build: ./client
+    depends_on:
+      - api
+    ports:
+      - 5173:5173
+    volumes:
+      - ./client:/app
+
+volumes:
+  pv_db_data:
