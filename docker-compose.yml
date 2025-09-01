@@ -1,4 +1,4 @@
-version: '3.9'
+version: "3.9"
 
 services:
   db:
@@ -12,7 +12,7 @@ services:
     volumes:
       - pv_db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U promptvault']
+      test: ["CMD-SHELL", "pg_isready -U promptvault"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -22,9 +22,10 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    env_file:
+      - ./server/.env
     environment:
-      DATABASE_URL: postgresql+psycopg://:@db:5432/
-      JWT_SECRET: changeme
+      DATABASE_URL: postgresql+psycopg://promptvault:promptvault@db:5432/promptvault
     ports:
       - 8000:8000
     volumes:
@@ -34,6 +35,8 @@ services:
     build: ./client
     depends_on:
       - api
+    env_file:
+      - ./client/.env
     ports:
       - 5173:5173
     volumes:
